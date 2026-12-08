@@ -234,6 +234,17 @@
     return { text, level, filled };
   }
 
+  function computeNextBarFilled(pingMs, nextIso, nowMs) {
+    if (!nextIso) return 0;
+    const nextMs = Date.parse(nextIso);
+    if (!Number.isFinite(nextMs)) return 0;
+    const remainingMs = nextMs - nowMs;
+    if (remainingMs <= DUE_GRACE_MS) return WINDOW_DAYS;
+    const spanMs = Number.isFinite(pingMs) && nextMs > pingMs ? nextMs - pingMs : 86400000;
+    const ratio = Math.min(1, Math.max(0, remainingMs / spanMs));
+    return Math.min(WINDOW_DAYS, Math.max(1, Math.ceil(ratio * WINDOW_DAYS)));
+  }
+
   function triggerAnimation(el, className) {
     if (!el) return;
     el.classList.remove(className);
@@ -429,9 +440,20 @@
       bar.addEventListener('blur', restoreAxis);
     }
 
-    // 3. Three-Column Telemetry Strip
+    // 3. Three-Column Telemetry Strip (7d Window | Last Check-in | Next Check-in)
     const telemetry = document.createElement('div');
     telemetry.className = 'telemetry-strip';
+
+    const windowCell = document.createElement('div');
+    windowCell.className = 'tel-cell';
+    const windowLabel = document.createElement('span');
+    windowLabel.className = 'tel-label';
+    windowLabel.textContent = '7d Window';
+    const windowValue = document.createElement('span');
+    windowValue.className = 'tel-value';
+    const windowSub = document.createElement('span');
+    windowSub.className = 'tel-sub';
+    windowCell.append(windowLabel, windowValue, windowSub);
 
     const lastCell = document.createElement('div');
     lastCell.className = 'tel-cell';
@@ -451,30 +473,19 @@
     nextLabel.textContent = 'Next Check-in';
     const nextValue = document.createElement('span');
     nextValue.className = 'tel-value';
-    const nextSub = document.createElement('span');
-    nextSub.className = 'tel-sub';
-    nextCell.append(nextLabel, nextValue, nextSub);
-
-    const windowCell = document.createElement('div');
-    windowCell.className = 'tel-cell';
-    const windowLabel = document.createElement('span');
-    windowLabel.className = 'tel-label';
-    windowLabel.textContent = '7d Window';
-    const windowValue = document.createElement('span');
-    windowValue.className = 'tel-value';
-    const windowSegsWrap = document.createElement('div');
-    windowSegsWrap.className = 'window-segs';
-    windowSegsWrap.setAttribute('aria-hidden', 'true');
-    const windowSegs = [];
+    const nextSegsWrap = document.createElement('div');
+    nextSegsWrap.className = 'window-segs';
+    nextSegsWrap.setAttribute('aria-hidden', 'true');
+    const nextSegs = [];
     for (let i = 0; i < WINDOW_DAYS; i++) {
       const seg = document.createElement('span');
       seg.className = 'window-seg';
-      windowSegsWrap.appendChild(seg);
-      windowSegs.push(seg);
+      nextSegsWrap.appendChild(seg);
+      nextSegs.push(seg);
     }
-    windowCell.append(windowLabel, windowValue, windowSegsWrap);
+    nextCell.append(nextLabel, nextValue, nextSegsWrap);
 
-    telemetry.append(lastCell, nextCell, windowCell);
+    telemetry.append(windowCell, lastCell, nextCell);
 
     // Inline error / warning alerts
     const errorEl = document.createElement('div');
@@ -541,12 +552,13 @@
       barEls,
       axisLeft,
       axisRight,
+      windowValue,
+      windowSub,
       lastValue,
       lastSub,
+      nextCell,
       nextValue,
-      nextSub,
-      windowValue,
-      windowSegs,
+      nextSegs,
       errorEl,
       warningEl,
       historyCount,
@@ -564,28 +576,28 @@
     const pingMs = latestPingMs(inst);
     const tz = timezoneLabel(currentTimezone);
 
-    refs.lastValue.textContent = Number.isFinite(pingMs) ? formatAgo(pingMs, false) : 'None';
-    refs.lastSub.textContent = Number.isFinite(pingMs) ? formatParts(history[0].ping_time, 'short') : '--';
-    refs.lastSub.title = Number.isFinite(pingMs) ? `${formatParts(history[0].ping_time, 'full')} ${tz}` : '';
-
-    const cd = formatCountdown(inst.next_time, nowMs);
-    refs.nextValue.textContent = cd.text;
-    refs.nextValue.className = cd.dueNow ? 'tel-value due-now' : 'tel-value';
-    refs.nextSub.textContent = inst.next_time ? formatParts(inst.next_time, 'short') : '--';
-    refs.nextSub.title = inst.next_time ? `${formatParts(inst.next_time, 'full')} ${tz}` : '';
-
     const win = computeWindowState(pingMs, nowMs);
     refs.windowValue.textContent = win.text;
     refs.windowValue.className = win.level === 'err'
       ? 'tel-value val-err'
       : win.level === 'warn'
         ? 'tel-value val-warn'
-        : win.level === 'ok'
-          ? 'tel-value val-ok'
-          : 'tel-value';
+        : 'tel-value';
+    const expiryIso = Number.isFinite(pingMs) ? new Date(pingMs + WINDOW_DAYS * 86400000).toISOString() : '';
+    refs.windowSub.textContent = expiryIso ? formatParts(expiryIso, 'short') : '--';
+    refs.windowSub.title = expiryIso ? `${formatParts(expiryIso, 'full')} ${tz}` : '';
 
+    refs.lastValue.textContent = Number.isFinite(pingMs) ? formatAgo(pingMs, false) : 'None';
+    refs.lastSub.textContent = Number.isFinite(pingMs) ? formatParts(history[0].ping_time, 'short') : '--';
+    refs.lastSub.title = Number.isFinite(pingMs) ? `${formatParts(history[0].ping_time, 'full')} ${tz}` : '';
+
+    const cd = formatCountdown(inst.next_time, nowMs);
+    refs.nextValue.textContent = cd.text;
+    refs.nextValue.className = inst.next_time ? 'tel-value val-ok' : 'tel-value';
+    refs.nextCell.title = inst.next_time ? `${formatParts(inst.next_time, 'full')} ${tz}` : '';
+    const nextFilled = computeNextBarFilled(pingMs, inst.next_time, nowMs);
     for (let i = 0; i < WINDOW_DAYS; i++) {
-      refs.windowSegs[i].className = i < win.filled ? `window-seg seg-${win.level}` : 'window-seg';
+      refs.nextSegs[i].className = i < nextFilled ? 'window-seg seg-ok' : 'window-seg';
     }
 
     const defaultRight = Number.isFinite(pingMs) ? `Latest · ${formatAgo(pingMs, false)}` : 'No data';
