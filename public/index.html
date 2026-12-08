@@ -3,44 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <title>Database Keepalive</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <svg class="svg-sprites" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>
+      </symbol>
+      <symbol id="icon-supabase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z"/>
+      </symbol>
+      <symbol id="icon-oracle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/>
+        <rect x="6.5" y="10" width="11" height="4" rx="2"/>
+      </symbol>
+      <symbol id="icon-mysql" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5.5" rx="7.5" ry="3"/>
+        <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"/>
+        <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"/>
+      </symbol>
+      <symbol id="icon-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="6" rx="8" ry="3"/>
+        <path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/>
+        <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <polyline points="21 3 21 9 15 9"/>
+      </symbol>
+      <symbol id="icon-theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+      </symbol>
+      <symbol id="icon-theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </symbol>
+      <symbol id="icon-theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
   <div class="container">
-    <header>
+    <header class="topbar">
       <div class="brand">
-        <h1>🚀 Database Keepalive</h1>
-        <p>Automated Multi-Cloud Database Keepalive Monitor</p>
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon-lg"><use href="#icon-logo"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>Database Keepalive</h1>
+            <span class="live-chip" id="liveChip">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="liveChipText">Connecting</span>
+            </span>
+          </div>
+          <p class="brand-sub">Automated Multi-Cloud Database Activity Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="action-btn" id="refreshBtn" aria-label="Refresh status now">
+          <svg class="icon-sm refresh-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+          <span>Refresh</span>
+        </button>
+        <button type="button" class="action-btn" id="themeBtn" aria-label="Switch color theme">
+          <svg class="icon-sm" aria-hidden="true"><use id="themeIconUse" href="#icon-theme-auto"/></svg>
+          <span id="themeLabel">Auto</span>
+        </button>
       </div>
     </header>
 
-    <div class="summary-bar">
-      <div class="summary-item">
-        <div class="label">Total Instances</div>
-        <div class="val" id="totalInstances">-</div>
-      </div>
-      <div class="summary-item">
-        <div class="label">Health Status</div>
-        <div class="val" id="healthyCount">-</div>
-      </div>
-      <div class="summary-item">
-        <div class="label">Live Check-ins</div>
-        <div class="val" id="liveCheckins">0</div>
-        <div class="sub" id="lastSync">Waiting for sync...</div>
-      </div>
-      <div class="summary-item">
-        <div class="label">Timezone</div>
-        <div class="val tz-val" id="tzDisplay">-</div>
-      </div>
-    </div>
+    <main>
+      <section class="bento-summary" aria-label="Fleet summary">
+        <div class="bento-tile">
+          <div class="tile-head">
+            <span class="tile-label">Fleet Health</span>
+            <span class="tile-meta" id="totalInstancesLabel">- nodes</span>
+          </div>
+          <div class="tile-value" id="healthyCount">-</div>
+          <div class="tile-foot">
+            <span class="tile-sub" id="healthCaption">Querying databases...</span>
+            <div class="fleet-dots" id="fleetDots" aria-hidden="true"></div>
+          </div>
+        </div>
 
-    <p id="notice" class="notice" role="status" aria-live="polite"></p>
-    <div id="grid" class="grid">
-      <div id="loadingState" class="loading-state">
-        Querying live remote database keepalive records...
+        <div class="bento-tile bento-tile-accent">
+          <div class="tile-head">
+            <span class="tile-label">Next Scheduled</span>
+            <span class="tile-meta" id="nextUpName">-</span>
+          </div>
+          <div class="tile-value" id="nextUpCountdown">-</div>
+          <div class="tile-foot">
+            <span class="tile-sub" id="nextUpTime">Calculating schedule...</span>
+          </div>
+        </div>
+
+        <div class="bento-tile">
+          <div class="tile-head">
+            <span class="tile-label">Live Check-ins</span>
+            <span class="tile-meta">This session</span>
+          </div>
+          <div class="tile-value" id="liveCheckins">0</div>
+          <div class="tile-foot">
+            <span class="tile-sub" id="lastSync">Waiting for first sync...</span>
+          </div>
+        </div>
+
+        <div class="bento-tile">
+          <div class="tile-head">
+            <span class="tile-label">Display Clock</span>
+            <span class="tile-meta" id="tzCode">-</span>
+          </div>
+          <div class="tile-value" id="liveClock">--:--:--</div>
+          <div class="tile-foot">
+            <span class="tile-sub" id="tzDisplay">Loading timezone...</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="noticeBar" class="notice-bar is-hidden" role="status" aria-live="polite">
+        <span class="notice-dot" aria-hidden="true"></span>
+        <span id="notice" class="notice-text"></span>
       </div>
-    </div>
+
+      <section aria-label="Database instances">
+        <div id="grid" class="grid">
+          <div id="loadingState" class="loading-state">
+            <div class="skeleton-grid" aria-hidden="true">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+            <p class="loading-caption">Querying live remote database keepalive records...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Read-only monitor · Schedules run in UTC · Auto-sync pauses while tab is hidden</span>
+      <span id="totalInstances" class="sr-only">-</span>
+    </footer>
   </div>
 
   <script src="/app.js" defer></script>

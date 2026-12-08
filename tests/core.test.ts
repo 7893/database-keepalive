@@ -539,12 +539,16 @@ test('dashboard static assets enforce strict CSP, fetch timeout and leak-free in
   assert.match(html, /<script\s+src="\/app\.js"\s+defer><\/script>/);
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc="\/app\.js")[^>]*>/i);
   assert.doesNotMatch(js, /\sstyle=/i);
+  assert.doesNotMatch(js, /\.style\./);
   assert.doesNotMatch(js, /\.innerHTML\s*=/);
   assert.ok(js.includes("String(inst.type ?? '').toUpperCase()"));
   assert.ok(js.includes('if (loading) return;'));
   assert.ok(js.includes('new AbortController()'));
   assert.ok(js.includes('visibilitychange'));
   assert.ok(js.includes('pagehide'));
+  assert.ok(js.includes('refreshBtn'));
+  assert.ok(js.includes('themeBtn'));
   assert.ok(css.includes('.history-empty'));
   assert.ok(css.includes('.card.card-updated'));
+  assert.ok(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'));
 });
