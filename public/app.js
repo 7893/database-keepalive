@@ -56,10 +56,10 @@ function formatTime(isoStr) {
   if (Number.isNaN(d.getTime())) return '-';
   const opts = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
   try {
-    return d.toLocaleString([], { timeZone: timezone, ...opts });
+    return d.toLocaleString([], { timeZone: timezone, ...opts }).replace(', ', ' ');
   } catch {
     try {
-      return d.toLocaleString([], { timeZone: 'UTC', ...opts });
+      return d.toLocaleString([], { timeZone: 'UTC', ...opts }).replace(', ', ' ');
     } catch {
       return d.toISOString();
     }
