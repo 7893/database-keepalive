@@ -184,7 +184,6 @@ main {
 .icon-sm { width: 14px; height: 14px; flex-shrink: 0; }
 .icon-md { width: 15px; height: 15px; flex-shrink: 0; }
 .icon-status { width: 16px; height: 16px; flex-shrink: 0; }
-.is-hidden { display: none; }
 
 /* Single-Row Status Banner — Crisp, Readable, Balanced */
 .status-banner {
@@ -1032,4 +1031,9 @@ main {
     animation: none;
     transition: none;
   }
+}
+
+.is-hidden,
+[hidden] {
+  display: none !important;
 }
