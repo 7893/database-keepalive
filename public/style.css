@@ -352,26 +352,15 @@ main {
   white-space: nowrap;
 }
 
-.banner-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   height: 34px;
-  padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface-inset);
   color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 500;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -379,7 +368,7 @@ main {
   width: 34px;
   padding: 0;
 }
-.action-btn:hover:not(:disabled) {
+.action-btn:hover {
   color: var(--text-main);
   background: var(--surface-hover);
   border-color: var(--border-strong);
@@ -387,13 +376,6 @@ main {
 .action-btn:focus-visible {
   outline: 2px solid var(--ok);
   outline-offset: 1px;
-}
-.action-btn:disabled {
-  opacity: 0.55;
-  cursor: progress;
-}
-.action-btn.is-spinning .refresh-icon {
-  animation: spin 0.85s linear infinite;
 }
 
 /* Notice Banner (only visible on API error or live check-in arrival) */
@@ -900,11 +882,6 @@ main {
   animation: numBump 1.1s ease;
 }
 
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes cardPulse {
   0% { border-color: var(--ok-bright); }
   100% { border-color: var(--border); }
@@ -1015,8 +992,7 @@ main {
   .hb-bar,
   .hb-bar.bar-pulse,
   .num-bump,
-  .history-item.history-item-new,
-  .action-btn.is-spinning .refresh-icon {
+  .history-item.history-item-new {
     animation: none;
     transition: none;
   }

@@ -9,7 +9,7 @@ Workers and TypeScript. Supports two Oracle Cloud Infrastructure (OCI) database
 services—Autonomous Database (ADB) and MySQL HeatWave—plus Supabase Database
 (PostgreSQL).
 
-[Live dashboard](https://database-keepalive.53.workers.dev) ·
+[Live dashboard](https://pulse.53.workers.dev) ·
 [CI and deployment](https://github.com/7893/database-keepalive/actions/workflows/ci.yml) ·
 [Database setup](migrations/README.md)
 
@@ -220,7 +220,7 @@ Database Keepalive 是基于 Cloudflare Workers 和 TypeScript 的数据库自�
 配有只读看板，支持甲骨文云（Oracle Cloud Infrastructure，OCI）的两种数据库服务：
 Autonomous Database（ADB，自主数据库）和 MySQL HeatWave，以及 Supabase Database（PostgreSQL）。
 
-[在线看板](https://database-keepalive.53.workers.dev) ·
+[在线看板](https://pulse.53.workers.dev) ·
 [CI 与部署](https://github.com/7893/database-keepalive/actions/workflows/ci.yml) ·
 [数据库初始化](migrations/README.md)
 

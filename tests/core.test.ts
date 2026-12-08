@@ -546,7 +546,8 @@ test('dashboard static assets enforce strict CSP, fetch timeout and leak-free in
   assert.ok(js.includes('new AbortController()'));
   assert.ok(js.includes('visibilitychange'));
   assert.ok(js.includes('pagehide'));
-  assert.ok(js.includes('refreshBtn'));
+  assert.ok(!html.includes('refreshBtn'));
+  assert.ok(!js.includes('refreshBtn'));
   assert.ok(js.includes('themeBtn'));
   assert.ok(css.includes('.history-empty'));
   assert.ok(css.includes('.card.card-updated'));

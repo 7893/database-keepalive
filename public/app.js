@@ -41,7 +41,6 @@
   const noticeTextEl = document.getElementById('noticeText');
   const gridEl = document.getElementById('grid');
   const loadingStateEl = document.getElementById('loadingState');
-  const refreshBtn = document.getElementById('refreshBtn');
   const themeBtn = document.getElementById('themeBtn');
   const themeIconUse = document.getElementById('themeIconUse');
 
@@ -260,11 +259,6 @@
         noticeTimer = null;
       }, autoHideMs);
     }
-  }
-
-  function setRefreshing(active) {
-    refreshBtn.disabled = active;
-    refreshBtn.classList.toggle('is-spinning', active);
   }
 
   function updateGlobalBanner(instances, nowMs) {
@@ -867,7 +861,6 @@
   async function fetchStatus() {
     if (loading) return;
     loading = true;
-    setRefreshing(true);
 
     const controller = new AbortController();
     activeController = controller;
@@ -908,7 +901,6 @@
       clearTimeout(timeoutId);
       if (activeController === controller) activeController = null;
       loading = false;
-      setRefreshing(false);
       scheduleNextPoll();
     }
   }
@@ -944,10 +936,6 @@
       activeController = null;
     }
   }
-
-  refreshBtn.addEventListener('click', () => {
-    void fetchStatus();
-  });
 
   themeBtn.addEventListener('click', cycleTheme);
   document.addEventListener('visibilitychange', handleVisibilityChange);
