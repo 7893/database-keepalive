@@ -10,7 +10,7 @@ const KEEPALIVE_WINDOW_MS = KEEPALIVE_WINDOW_DAYS * 86_400_000;
 const IDLE_WARN_MS = 72 * 3_600_000;
 const IDLE_STALE_MS = 120 * 3_600_000;
 const MAX_HISTORY_ROWS = 10;
-const ANIM_RESET_MS = 1_900;
+const ANIM_RESET_MS = 1_600;
 const LIVE_NOTICE_MS = 12_000;
 const THEME_STORAGE_KEY = 'keepalive-theme';
 const THEME_MODES = ['auto', 'dark', 'light'];
@@ -108,9 +108,10 @@ function applyTheme(mode) {
   } else {
     root.setAttribute('data-theme', themeMode);
   }
-  const label = document.getElementById('themeLabel');
+  const btn = document.getElementById('themeBtn');
   const iconUse = document.getElementById('themeIconUse');
-  if (label) label.textContent = themeMode === 'auto' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light';
+  const label = themeMode === 'auto' ? 'Auto' : themeMode === 'dark' ? 'Dark' : 'Light';
+  if (btn) btn.title = `Theme: ${label}`;
   if (iconUse) iconUse.setAttribute('href', `#icon-theme-${themeMode}`);
   try {
     if (themeMode === 'auto') localStorage.removeItem(THEME_STORAGE_KEY);
@@ -118,13 +119,11 @@ function applyTheme(mode) {
   } catch {}
 }
 
-function setLiveChip(state, text) {
-  const chip = document.getElementById('liveChip');
-  const label = document.getElementById('liveChipText');
-  if (!chip || !label) return;
-  chip.classList.remove('is-live', 'is-warn', 'is-err');
-  if (state) chip.classList.add(state);
-  label.textContent = text;
+function setLiveDot(state) {
+  const dot = document.getElementById('liveChip');
+  if (!dot) return;
+  dot.classList.remove('is-live', 'is-warn', 'is-err');
+  if (state) dot.classList.add(state);
 }
 
 function setNotice(text, isOk) {
@@ -173,8 +172,8 @@ function createCard(id) {
   const identity = document.createElement('div');
   identity.className = 'card-identity';
 
-  const iconBox = document.createElement('div');
-  iconBox.className = 'provider-icon';
+  const iconBox = document.createElement('span');
+  iconBox.className = 'provider-glyph';
   const iconGraphic = createSvgIcon('icon-db', 'icon-md');
   iconBox.appendChild(iconGraphic.svg);
 
@@ -184,24 +183,20 @@ function createCard(id) {
   const nameEl = document.createElement('h2');
   nameEl.className = 'card-title';
 
-  const badges = document.createElement('div');
-  badges.className = 'badges';
-  const regionBadge = document.createElement('span');
-  regionBadge.className = 'badge';
-  const typeBadge = document.createElement('span');
-  typeBadge.className = 'badge';
-  badges.append(regionBadge, typeBadge);
-  titleGroup.append(nameEl, badges);
+  const metaEl = document.createElement('span');
+  metaEl.className = 'card-meta';
+
+  titleGroup.append(nameEl, metaEl);
   identity.append(iconBox, titleGroup);
 
-  const statusPill = document.createElement('div');
-  statusPill.className = 'status-pill';
+  const statusLabel = document.createElement('div');
+  statusLabel.className = 'status-label';
   const dot = document.createElement('span');
   dot.className = 'dot';
   dot.setAttribute('aria-hidden', 'true');
   const statusText = document.createElement('span');
-  statusPill.append(dot, statusText);
-  header.append(identity, statusPill);
+  statusLabel.append(dot, statusText);
+  header.append(identity, statusLabel);
 
   const metricsRow = document.createElement('div');
   metricsRow.className = 'metrics-row';
@@ -210,23 +205,23 @@ function createCard(id) {
   lastCol.className = 'metric-block';
   const lastLabel = document.createElement('div');
   lastLabel.className = 'metric-label';
-  lastLabel.textContent = 'Last Check-in';
-  const lastVal = document.createElement('div');
-  lastVal.className = 'metric-val';
-  const lastSub = document.createElement('div');
-  lastSub.className = 'metric-sub';
-  lastCol.append(lastLabel, lastVal, lastSub);
+  lastLabel.textContent = 'Last check-in';
+  const lastPrimary = document.createElement('div');
+  lastPrimary.className = 'metric-primary';
+  const lastExact = document.createElement('div');
+  lastExact.className = 'metric-exact';
+  lastCol.append(lastLabel, lastPrimary, lastExact);
 
   const nextCol = document.createElement('div');
   nextCol.className = 'metric-block';
   const nextLabel = document.createElement('div');
   nextLabel.className = 'metric-label';
-  nextLabel.textContent = 'Next Scheduled';
-  const nextVal = document.createElement('div');
-  nextVal.className = 'metric-val';
-  const nextSub = document.createElement('div');
-  nextSub.className = 'metric-sub';
-  nextCol.append(nextLabel, nextVal, nextSub);
+  nextLabel.textContent = 'Next scheduled';
+  const nextPrimary = document.createElement('div');
+  nextPrimary.className = 'metric-primary';
+  const nextExact = document.createElement('div');
+  nextExact.className = 'metric-exact';
+  nextCol.append(nextLabel, nextPrimary, nextExact);
   metricsRow.append(lastCol, nextCol);
 
   const bufferWrap = document.createElement('div');
@@ -235,7 +230,7 @@ function createCard(id) {
   bufferHead.className = 'buffer-head';
   const bufferLabel = document.createElement('span');
   bufferLabel.className = 'buffer-label';
-  bufferLabel.textContent = '7d Window';
+  bufferLabel.textContent = '7d window';
   const bufferVal = document.createElement('span');
   bufferVal.className = 'buffer-val';
   bufferHead.append(bufferLabel, bufferVal);
@@ -263,20 +258,12 @@ function createCard(id) {
 
   const historyHead = document.createElement('div');
   historyHead.className = 'history-head';
-  const historyTitle = document.createElement('div');
+  const historyTitle = document.createElement('span');
   historyTitle.className = 'history-title';
-  historyTitle.textContent = 'Recent Activity';
-  const historyDotsEl = document.createElement('div');
-  historyDotsEl.className = 'history-dots';
-  historyDotsEl.setAttribute('aria-hidden', 'true');
-  const historyDots = [];
-  for (let i = 0; i < MAX_HISTORY_ROWS; i++) {
-    const hd = document.createElement('span');
-    hd.className = 'history-dot is-hidden';
-    historyDotsEl.appendChild(hd);
-    historyDots.push(hd);
-  }
-  historyHead.append(historyTitle, historyDotsEl);
+  historyTitle.textContent = 'Recent';
+  const historyCount = document.createElement('span');
+  historyCount.className = 'history-count';
+  historyHead.append(historyTitle, historyCount);
 
   const historyList = document.createElement('div');
   historyList.className = 'history-list';
@@ -289,13 +276,19 @@ function createCard(id) {
   for (let i = 0; i < MAX_HISTORY_ROWS; i++) {
     const row = document.createElement('div');
     row.className = 'history-item is-hidden';
+    const left = document.createElement('span');
+    left.className = 'history-left';
+    const markEl = document.createElement('span');
+    markEl.className = 'history-mark';
+    markEl.setAttribute('aria-hidden', 'true');
     const timeEl = document.createElement('span');
     timeEl.className = 'history-time';
+    left.append(markEl, timeEl);
     const stEl = document.createElement('span');
-    stEl.className = 'history-status';
-    row.append(timeEl, stEl);
+    stEl.className = 'history-status is-hidden';
+    row.append(left, stEl);
     historyList.appendChild(row);
-    historyRows.push({ row, timeEl, stEl });
+    historyRows.push({ row, markEl, timeEl, stEl });
   }
   historySection.append(historyHead, historyList);
 
@@ -308,25 +301,23 @@ function createCard(id) {
     iconBox,
     iconUse: iconGraphic.use,
     nameEl,
-    regionBadge,
-    typeBadge,
-    statusPill,
+    metaEl,
+    statusLabel,
     statusText,
-    lastVal,
-    lastSub,
-    nextVal,
-    nextSub,
+    lastPrimary,
+    lastExact,
+    nextPrimary,
+    nextExact,
     bufferVal,
     bufferSegments,
     errorEl,
     warningEl,
+    historyCount,
     historyEmpty,
-    historyDots,
     historyRows,
     lastPingMs: NaN,
     nextTimeMs: NaN,
     nextTimeIso: '',
-    healthLevel: 'failed',
     animTimer: null,
   };
 }
@@ -338,19 +329,16 @@ function triggerCardHighlight(ref) {
   }
   const topRow = ref.historyRows[0]?.row;
   ref.card.classList.remove('card-updated');
-  ref.lastVal.classList.remove('num-bump');
-  ref.nextVal.classList.remove('num-bump');
+  ref.lastPrimary.classList.remove('num-bump');
   if (topRow) topRow.classList.remove('history-item-new');
   void ref.card.offsetWidth;
   ref.card.classList.add('card-updated');
-  ref.lastVal.classList.add('num-bump');
-  ref.nextVal.classList.add('num-bump');
+  ref.lastPrimary.classList.add('num-bump');
   if (topRow) topRow.classList.add('history-item-new');
   ref.animTimer = setTimeout(() => {
     ref.animTimer = null;
     ref.card.classList.remove('card-updated');
-    ref.lastVal.classList.remove('num-bump');
-    ref.nextVal.classList.remove('num-bump');
+    ref.lastPrimary.classList.remove('num-bump');
     if (topRow) topRow.classList.remove('history-item-new');
   }, ANIM_RESET_MS);
 }
@@ -387,7 +375,7 @@ function formatIssue(issue) {
 
 function updateKeepaliveBuffer(ref, now) {
   if (!Number.isFinite(ref.lastPingMs)) {
-    ref.bufferVal.textContent = 'No records';
+    ref.bufferVal.textContent = '-';
     ref.bufferVal.className = 'buffer-val';
     for (const seg of ref.bufferSegments) seg.className = 'buffer-seg';
     return;
@@ -396,11 +384,11 @@ function updateKeepaliveBuffer(ref, now) {
   const remainMs = Math.max(0, KEEPALIVE_WINDOW_MS - idleMs);
   const remainDays = remainMs / 86_400_000;
   const filled = remainMs === 0 ? 0 : Math.min(KEEPALIVE_WINDOW_DAYS, Math.max(1, Math.ceil(remainDays)));
-  const tone = idleMs >= IDLE_STALE_MS ? 'err' : idleMs >= IDLE_WARN_MS ? 'warn' : 'ok';
+  const tone = idleMs >= IDLE_STALE_MS ? 'err' : idleMs >= IDLE_WARN_MS ? 'warn' : '';
   const segClass = tone === 'err' ? 'buffer-seg seg-err' : tone === 'warn' ? 'buffer-seg seg-warn' : 'buffer-seg seg-ok';
 
   ref.bufferVal.textContent = remainMs > 0 ? `${remainDays.toFixed(1)}d left` : 'Overdue';
-  ref.bufferVal.className = `buffer-val ${tone}`;
+  ref.bufferVal.className = tone ? `buffer-val ${tone}` : 'buffer-val';
   for (let i = 0; i < KEEPALIVE_WINDOW_DAYS; i++) {
     ref.bufferSegments[i].className = i < filled ? segClass : 'buffer-seg';
   }
@@ -413,72 +401,51 @@ function updateRelativeTimes() {
 
   const lastSyncEl = document.getElementById('lastSync');
   if (lastSyncEl && lastSyncAt > 0) {
-    lastSyncEl.textContent = `Synced ${formatDuration(now - lastSyncAt)} ago`;
+    lastSyncEl.textContent = `${formatDuration(now - lastSyncAt)} ago`;
   }
 
   let soonest = null;
   for (const ref of cardMap.values()) {
     if (Number.isFinite(ref.lastPingMs)) {
-      ref.lastSub.textContent = `${formatDuration(now - ref.lastPingMs)} ago`;
+      ref.lastPrimary.textContent = `${formatDuration(now - ref.lastPingMs)} ago`;
     } else {
-      ref.lastSub.textContent = '';
+      ref.lastPrimary.textContent = '-';
     }
     updateKeepaliveBuffer(ref, now);
 
     if (Number.isFinite(ref.nextTimeMs)) {
       const diff = ref.nextTimeMs - now;
       if (diff <= 0) {
-        ref.nextSub.textContent = 'Checking in...';
-        ref.nextSub.classList.add('due-now');
+        ref.nextPrimary.textContent = 'Due now';
+        ref.nextPrimary.classList.add('due-now');
       } else {
-        ref.nextSub.textContent = `in ${formatDuration(diff)}`;
-        ref.nextSub.classList.remove('due-now');
+        ref.nextPrimary.textContent = `in ${formatDuration(diff)}`;
+        ref.nextPrimary.classList.remove('due-now');
       }
       if (!soonest || ref.nextTimeMs < soonest.nextTimeMs) soonest = ref;
     } else {
-      ref.nextSub.textContent = '';
-      ref.nextSub.classList.remove('due-now');
+      ref.nextPrimary.textContent = '-';
+      ref.nextPrimary.classList.remove('due-now');
     }
   }
 
-  const nextNameEl = document.getElementById('nextUpName');
-  const nextCountEl = document.getElementById('nextUpCountdown');
-  const nextTimeEl = document.getElementById('nextUpTime');
-  if (soonest && nextNameEl && nextCountEl && nextTimeEl) {
-    const diff = soonest.nextTimeMs - now;
-    nextNameEl.textContent = soonest.name;
-    if (diff <= 0) {
-      nextCountEl.textContent = 'Due now';
-      nextCountEl.classList.add('due-now');
-    } else {
-      nextCountEl.textContent = `in ${formatDuration(diff)}`;
-      nextCountEl.classList.remove('due-now');
+  const nextSummaryEl = document.getElementById('nextUpSummary');
+  if (nextSummaryEl) {
+    if (soonest) {
+      const diff = soonest.nextTimeMs - now;
+      if (diff <= 0) {
+        nextSummaryEl.textContent = `Next: ${soonest.name} due now`;
+        nextSummaryEl.classList.add('due-now');
+      } else {
+        nextSummaryEl.textContent = `Next: ${soonest.name} in ${formatDuration(diff)}`;
+        nextSummaryEl.classList.remove('due-now');
+      }
+      nextSummaryEl.title = formatTime(soonest.nextTimeIso);
+    } else if (initialized) {
+      nextSummaryEl.textContent = 'Next: -';
+      nextSummaryEl.classList.remove('due-now');
     }
-    nextTimeEl.textContent = formatTime(soonest.nextTimeIso);
-  } else if (nextNameEl && nextCountEl && nextTimeEl) {
-    nextNameEl.textContent = '-';
-    nextCountEl.textContent = '-';
-    nextCountEl.classList.remove('due-now');
-    nextTimeEl.textContent = 'No schedule';
   }
-}
-
-function syncFleetDots(instances, healthMap) {
-  const container = document.getElementById('fleetDots');
-  if (!container) return;
-  while (container.children.length < instances.length) {
-    const dot = document.createElement('span');
-    dot.className = 'fleet-dot';
-    container.appendChild(dot);
-  }
-  while (container.children.length > instances.length) {
-    container.lastElementChild?.remove();
-  }
-  instances.forEach((inst, idx) => {
-    const dot = container.children[idx];
-    const level = healthMap.get(inst.id) || 'failed';
-    if (dot) dot.className = `fleet-dot ${level}`;
-  });
 }
 
 function render(data) {
@@ -487,13 +454,10 @@ function render(data) {
   lastSyncAt = now;
 
   const total = data.instances.length;
-  const totalLabelEl = document.getElementById('totalInstancesLabel');
-  if (totalLabelEl) totalLabelEl.textContent = `${total} total`;
-
-  const tzEl = document.getElementById('tzDisplay');
   const tzCodeEl = document.getElementById('tzCode');
-  if (tzEl) tzEl.textContent = timezone === 'Asia/Hong_Kong' ? 'Hong Kong (UTC+8)' : timezone;
+  const clockMetaEl = document.getElementById('clockMeta');
   if (tzCodeEl) tzCodeEl.textContent = timezone === 'Asia/Hong_Kong' ? 'HKT' : timezone;
+  if (clockMetaEl) clockMetaEl.title = timezone === 'Asia/Hong_Kong' ? 'Hong Kong (UTC+8)' : timezone;
 
   const grid = document.getElementById('grid');
   const loadingState = document.getElementById('loadingState');
@@ -502,13 +466,11 @@ function render(data) {
   let healthy = 0;
   let hasWarning = false;
   const seenIds = new Set();
-  const healthMap = new Map();
   const newlyCheckedIn = [];
 
   data.instances.forEach((inst, index) => {
     seenIds.add(inst.id);
     const health = evaluateHealth(inst, now);
-    healthMap.set(inst.id, health.level);
     if (health.level === 'success') healthy++;
     else if (health.level === 'warning') hasWarning = true;
 
@@ -528,29 +490,23 @@ function render(data) {
     lastReceiptById.set(inst.id, receiptKey);
 
     const provider = providerMeta(inst.type);
-    ref.iconBox.className = provider.cls ? `provider-icon ${provider.cls}` : 'provider-icon';
+    ref.iconBox.className = provider.cls ? `provider-glyph ${provider.cls}` : 'provider-glyph';
     ref.iconUse.setAttribute('href', `#${provider.icon}`);
 
     ref.name = String(inst.name ?? inst.id ?? '');
     ref.nameEl.textContent = ref.name;
-    if (inst.region) {
-      ref.regionBadge.textContent = String(inst.region);
-      ref.regionBadge.classList.remove('is-hidden');
-    } else {
-      ref.regionBadge.textContent = '';
-      ref.regionBadge.classList.add('is-hidden');
-    }
-    ref.typeBadge.textContent = String(inst.type ?? '').toUpperCase();
+    const typeLabel = String(inst.type ?? '').toUpperCase();
+    const regionLabel = inst.region ? String(inst.region) : '';
+    ref.metaEl.textContent = regionLabel ? `${typeLabel} · ${regionLabel}` : typeLabel;
 
-    ref.healthLevel = health.level;
-    ref.statusPill.className = `status-pill ${health.level}`;
+    ref.statusLabel.className = `status-label ${health.level}`;
     ref.statusText.textContent = health.label;
 
     ref.lastPingMs = latest ? Date.parse(latest.ping_time) : NaN;
     ref.nextTimeIso = inst.next_time ? String(inst.next_time) : '';
     ref.nextTimeMs = inst.next_time ? Date.parse(inst.next_time) : NaN;
-    ref.lastVal.textContent = latest ? formatTime(latest.ping_time) : '-';
-    ref.nextVal.textContent = inst.next_time ? formatTime(inst.next_time) : 'Calculating...';
+    ref.lastExact.textContent = latest ? formatTime(latest.ping_time) : '-';
+    ref.nextExact.textContent = inst.next_time ? formatTime(inst.next_time) : 'Calculating...';
 
     if (inst.error) {
       ref.errorEl.textContent = String(inst.error);
@@ -570,21 +526,25 @@ function render(data) {
     }
 
     const history = Array.isArray(inst.history) ? inst.history.slice(0, MAX_HISTORY_ROWS) : [];
+    ref.historyCount.textContent = `${history.length} recent`;
     ref.historyEmpty.classList.toggle('is-hidden', history.length > 0);
     for (let i = 0; i < MAX_HISTORY_ROWS; i++) {
       const slot = ref.historyRows[i];
-      const dot = ref.historyDots[i];
       const item = history[i];
       if (!item) {
         slot.row.classList.add('is-hidden');
-        dot.className = 'history-dot is-hidden';
       } else {
         slot.row.classList.remove('is-hidden');
         slot.timeEl.textContent = formatTime(item.ping_time);
         const ok = item.status === 'SUCCESS';
-        slot.stEl.textContent = ok ? 'OK' : String(item.status ?? 'ERR');
-        slot.stEl.className = `history-status ${ok ? 'ok' : 'err'}`;
-        dot.className = `history-dot ${ok ? 'ok' : 'err'}`;
+        slot.markEl.className = `history-mark ${ok ? 'ok' : 'err'}`;
+        if (ok) {
+          slot.stEl.textContent = '';
+          slot.stEl.className = 'history-status is-hidden';
+        } else {
+          slot.stEl.textContent = String(item.status ?? 'ERR');
+          slot.stEl.className = 'history-status err';
+        }
       }
     }
 
@@ -604,38 +564,27 @@ function render(data) {
     }
   }
 
-  syncFleetDots(data.instances, healthMap);
-
   const healthyEl = document.getElementById('healthyCount');
-  const captionEl = document.getElementById('healthCaption');
   const allGood = total > 0 && healthy === total && !hasWarning;
   const allDown = healthy === 0 && !hasWarning;
   if (healthyEl) {
-    const nextHealthText = `${healthy} / ${total}`;
+    const nextHealthText = `${healthy}/${total} active`;
     const changed = initialized && healthyEl.textContent !== nextHealthText;
     healthyEl.textContent = nextHealthText;
     healthyEl.classList.remove('health-ok', 'health-warn', 'health-err');
     healthyEl.classList.add(allGood ? 'health-ok' : allDown ? 'health-err' : 'health-warn');
     if (changed) pulseSummary(healthyEl);
   }
-  if (captionEl) {
-    captionEl.textContent = allGood
-      ? 'All active'
-      : allDown
-        ? 'Unavailable'
-        : `${total - healthy} need attention`;
-  }
-  setLiveChip(allGood ? 'is-live' : allDown ? 'is-err' : 'is-warn', allGood ? `${healthy}/${total} Online` : allDown ? 'Offline' : `${healthy}/${total} Online`);
+  setLiveDot(allGood ? 'is-live' : allDown ? 'is-err' : 'is-warn');
 
   if (newlyCheckedIn.length > 0) {
     liveCheckinCount += newlyCheckedIn.length;
     const liveEl = document.getElementById('liveCheckins');
     if (liveEl) {
       liveEl.textContent = `+${liveCheckinCount}`;
+      liveEl.classList.remove('is-hidden');
       pulseSummary(liveEl);
     }
-    const subEl = document.getElementById('liveSessionSub');
-    if (subEl) subEl.textContent = `Latest: ${newlyCheckedIn[newlyCheckedIn.length - 1]}`;
     setNotice(`Check-in recorded: ${newlyCheckedIn.join(', ')}`, true);
   }
 
@@ -713,7 +662,7 @@ async function loadData() {
     const message = err && typeof err === 'object' && err.name === 'AbortError'
       ? 'Request timed out'
       : (err instanceof Error ? err.message : String(err));
-    setLiveChip('is-err', 'Offline');
+    setLiveDot('is-err');
     setNotice('Unable to refresh status: ' + message, false);
   } finally {
     clearTimeout(timeoutId);
