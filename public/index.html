@@ -10,9 +10,6 @@
 <body>
   <svg class="svg-sprites" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>
-      </symbol>
       <symbol id="icon-supabase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z"/>
       </symbol>
@@ -48,28 +45,18 @@
     </defs>
   </svg>
 
-  <div class="bg-glow" aria-hidden="true"></div>
-
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg class="icon-lg"><use href="#icon-logo"/></svg>
-        </div>
-        <div class="brand-copy">
-          <div class="brand-title-row">
-            <h1>Database Keepalive</h1>
-            <span class="live-chip" id="liveChip">
-              <span class="live-dot" aria-hidden="true"></span>
-              <span id="liveChipText">Connecting</span>
-            </span>
-          </div>
-          <p class="brand-sub">Automated Multi-Cloud Database Activity Monitor</p>
-        </div>
+        <span class="status-indicator" id="liveChip" aria-hidden="true"></span>
+        <h1>Database Keepalive</h1>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-meta" id="liveChipText">Connecting</span>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="action-btn" id="refreshBtn" aria-label="Refresh status now">
+        <span class="sync-meta" id="lastSync">Waiting...</span>
+        <button type="button" class="action-btn" id="refreshBtn" aria-label="Refresh status">
           <svg class="icon-sm refresh-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
           <span>Refresh</span>
         </button>
@@ -81,49 +68,49 @@
     </header>
 
     <main>
-      <section class="bento-summary" aria-label="Fleet summary">
+      <section class="bento-summary" aria-label="Summary">
         <div class="bento-tile">
           <div class="tile-head">
-            <span class="tile-label">Fleet Health</span>
-            <span class="tile-meta" id="totalInstancesLabel">- nodes</span>
+            <span class="tile-label">Status</span>
+            <span class="tile-meta" id="totalInstancesLabel">-</span>
           </div>
           <div class="tile-value" id="healthyCount">-</div>
           <div class="tile-foot">
-            <span class="tile-sub" id="healthCaption">Querying databases...</span>
+            <span class="tile-sub" id="healthCaption">Loading...</span>
             <div class="fleet-dots" id="fleetDots" aria-hidden="true"></div>
           </div>
         </div>
 
-        <div class="bento-tile bento-tile-accent">
+        <div class="bento-tile">
           <div class="tile-head">
-            <span class="tile-label">Next Scheduled</span>
+            <span class="tile-label">Next</span>
             <span class="tile-meta" id="nextUpName">-</span>
           </div>
           <div class="tile-value" id="nextUpCountdown">-</div>
           <div class="tile-foot">
-            <span class="tile-sub" id="nextUpTime">Calculating schedule...</span>
+            <span class="tile-sub" id="nextUpTime">-</span>
           </div>
         </div>
 
         <div class="bento-tile">
           <div class="tile-head">
-            <span class="tile-label">Live Check-ins</span>
-            <span class="tile-meta">This session</span>
+            <span class="tile-label">New Records</span>
+            <span class="tile-meta">Session</span>
           </div>
           <div class="tile-value" id="liveCheckins">0</div>
           <div class="tile-foot">
-            <span class="tile-sub" id="lastSync">Waiting for first sync...</span>
+            <span class="tile-sub" id="liveSessionSub">Watching for check-ins</span>
           </div>
         </div>
 
         <div class="bento-tile">
           <div class="tile-head">
-            <span class="tile-label">Display Clock</span>
+            <span class="tile-label">Time</span>
             <span class="tile-meta" id="tzCode">-</span>
           </div>
           <div class="tile-value" id="liveClock">--:--:--</div>
           <div class="tile-foot">
-            <span class="tile-sub" id="tzDisplay">Loading timezone...</span>
+            <span class="tile-sub" id="tzDisplay">-</span>
           </div>
         </div>
       </section>
@@ -133,7 +120,7 @@
         <span id="notice" class="notice-text"></span>
       </div>
 
-      <section class="instances-section" aria-label="Database instances">
+      <section class="instances-section" aria-label="Databases">
         <div id="grid" class="grid">
           <div id="loadingState" class="loading-state">
             <div class="skeleton-grid" aria-hidden="true">
@@ -144,16 +131,10 @@
               <div class="skeleton-card"></div>
               <div class="skeleton-card"></div>
             </div>
-            <p class="loading-caption">Querying live remote database keepalive records...</p>
           </div>
         </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <span>Read-only monitor · Schedules run in UTC · Auto-sync pauses while tab is hidden</span>
-      <span id="totalInstances" class="sr-only">-</span>
-    </footer>
   </div>
 
   <script src="/app.js" defer></script>

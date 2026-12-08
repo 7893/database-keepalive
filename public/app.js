@@ -235,7 +235,7 @@ function createCard(id) {
   bufferHead.className = 'buffer-head';
   const bufferLabel = document.createElement('span');
   bufferLabel.className = 'buffer-label';
-  bufferLabel.textContent = '7-Day Keepalive Buffer';
+  bufferLabel.textContent = '7d Window';
   const bufferVal = document.createElement('span');
   bufferVal.className = 'buffer-val';
   bufferHead.append(bufferLabel, bufferVal);
@@ -357,24 +357,24 @@ function triggerCardHighlight(ref) {
 
 function evaluateHealth(inst, now) {
   if (inst.error || inst.last_status === 'FAILED') {
-    return { level: 'failed', label: 'ERROR' };
+    return { level: 'failed', label: 'Error' };
   }
   if (inst.last_status === 'EMPTY') {
-    return { level: 'failed', label: 'NO RECORDS' };
+    return { level: 'failed', label: 'Empty' };
   }
   const latestMs = inst.history?.[0] ? Date.parse(inst.history[0].ping_time) : NaN;
   if (Number.isFinite(latestMs)) {
     const idleMs = now - latestMs;
-    if (idleMs >= IDLE_STALE_MS) return { level: 'failed', label: 'STALE' };
-    if (idleMs >= IDLE_WARN_MS) return { level: 'warning', label: 'IDLE' };
+    if (idleMs >= IDLE_STALE_MS) return { level: 'failed', label: 'Stale' };
+    if (idleMs >= IDLE_WARN_MS) return { level: 'warning', label: 'Idle' };
   }
   if (inst.schedule_issue) {
-    return { level: 'warning', label: 'WARN' };
+    return { level: 'warning', label: 'Warn' };
   }
   if (inst.last_status === 'SUCCESS') {
-    return { level: 'success', label: 'ACTIVE' };
+    return { level: 'success', label: 'Active' };
   }
-  return { level: 'failed', label: 'ERROR' };
+  return { level: 'failed', label: 'Error' };
 }
 
 function formatIssue(issue) {
@@ -399,7 +399,7 @@ function updateKeepaliveBuffer(ref, now) {
   const tone = idleMs >= IDLE_STALE_MS ? 'err' : idleMs >= IDLE_WARN_MS ? 'warn' : 'ok';
   const segClass = tone === 'err' ? 'buffer-seg seg-err' : tone === 'warn' ? 'buffer-seg seg-warn' : 'buffer-seg seg-ok';
 
-  ref.bufferVal.textContent = remainMs > 0 ? `${remainDays.toFixed(1)}d safe` : 'Overdue';
+  ref.bufferVal.textContent = remainMs > 0 ? `${remainDays.toFixed(1)}d left` : 'Overdue';
   ref.bufferVal.className = `buffer-val ${tone}`;
   for (let i = 0; i < KEEPALIVE_WINDOW_DAYS; i++) {
     ref.bufferSegments[i].className = i < filled ? segClass : 'buffer-seg';
@@ -454,12 +454,12 @@ function updateRelativeTimes() {
       nextCountEl.textContent = `in ${formatDuration(diff)}`;
       nextCountEl.classList.remove('due-now');
     }
-    nextTimeEl.textContent = `Target ${formatTime(soonest.nextTimeIso)}`;
+    nextTimeEl.textContent = formatTime(soonest.nextTimeIso);
   } else if (nextNameEl && nextCountEl && nextTimeEl) {
     nextNameEl.textContent = '-';
     nextCountEl.textContent = '-';
     nextCountEl.classList.remove('due-now');
-    nextTimeEl.textContent = 'No upcoming schedule';
+    nextTimeEl.textContent = 'No schedule';
   }
 }
 
@@ -487,15 +487,13 @@ function render(data) {
   lastSyncAt = now;
 
   const total = data.instances.length;
-  const totalHiddenEl = document.getElementById('totalInstances');
-  if (totalHiddenEl) totalHiddenEl.textContent = String(total);
   const totalLabelEl = document.getElementById('totalInstancesLabel');
-  if (totalLabelEl) totalLabelEl.textContent = `${total} ${total === 1 ? 'node' : 'nodes'}`;
+  if (totalLabelEl) totalLabelEl.textContent = `${total} total`;
 
   const tzEl = document.getElementById('tzDisplay');
   const tzCodeEl = document.getElementById('tzCode');
-  if (tzEl) tzEl.textContent = timezone === 'Asia/Hong_Kong' ? '香港时间（Asia/Hong_Kong）' : timezone;
-  if (tzCodeEl) tzCodeEl.textContent = timezone === 'Asia/Hong_Kong' ? 'UTC+8' : timezone;
+  if (tzEl) tzEl.textContent = timezone === 'Asia/Hong_Kong' ? 'Hong Kong (UTC+8)' : timezone;
+  if (tzCodeEl) tzCodeEl.textContent = timezone === 'Asia/Hong_Kong' ? 'HKT' : timezone;
 
   const grid = document.getElementById('grid');
   const loadingState = document.getElementById('loadingState');
@@ -622,12 +620,12 @@ function render(data) {
   }
   if (captionEl) {
     captionEl.textContent = allGood
-      ? 'All systems operational'
+      ? 'All active'
       : allDown
-        ? 'Attention required'
-        : `${total - healthy} instance${total - healthy === 1 ? '' : 's'} with warnings`;
+        ? 'Unavailable'
+        : `${total - healthy} need attention`;
   }
-  setLiveChip(allGood ? 'is-live' : allDown ? 'is-err' : 'is-warn', allGood ? 'Live' : allDown ? 'Degraded' : 'Attention');
+  setLiveChip(allGood ? 'is-live' : allDown ? 'is-err' : 'is-warn', allGood ? `${healthy}/${total} Online` : allDown ? 'Offline' : `${healthy}/${total} Online`);
 
   if (newlyCheckedIn.length > 0) {
     liveCheckinCount += newlyCheckedIn.length;
@@ -636,7 +634,9 @@ function render(data) {
       liveEl.textContent = `+${liveCheckinCount}`;
       pulseSummary(liveEl);
     }
-    setNotice(`New check-in recorded: ${newlyCheckedIn.join(', ')}`, true);
+    const subEl = document.getElementById('liveSessionSub');
+    if (subEl) subEl.textContent = `Latest: ${newlyCheckedIn[newlyCheckedIn.length - 1]}`;
+    setNotice(`Check-in recorded: ${newlyCheckedIn.join(', ')}`, true);
   }
 
   initialized = true;
