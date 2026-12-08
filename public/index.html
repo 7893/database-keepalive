@@ -61,28 +61,19 @@
         <div class="banner-emblem" id="bannerEmblem" aria-hidden="true">
           <svg class="icon-status" viewBox="0 0 24 24"><use id="bannerIconUse" href="#icon-status-ok"></use></svg>
         </div>
-        <div class="banner-copy">
-          <div class="banner-title-row">
-            <h1 id="bannerHeadline">Checking Systems...</h1>
-            <span class="uptime-chip" id="healthyCount">-- / -- UP</span>
-            <span class="delta-chip is-hidden" id="liveCheckins">+0</span>
-          </div>
-          <div class="banner-sub-row">
-            <span class="service-name">Database Keepalive</span>
-            <span class="sub-sep" aria-hidden="true">·</span>
-            <span class="next-schedule" id="nextUpSummary">Loading next scheduled check-in...</span>
-          </div>
-        </div>
+        <h1 id="bannerHeadline">Checking Systems...</h1>
+        <span class="uptime-chip" id="healthyCount">-- / -- UP</span>
+        <span class="delta-chip is-hidden" id="liveCheckins">+0</span>
+        <span class="banner-divider hide-md" aria-hidden="true"></span>
+        <span class="next-schedule hide-md" id="nextUpSummary">Loading schedule...</span>
       </div>
 
       <div class="banner-right">
-        <div class="clock-group" aria-label="Hong Kong Time">
-          <div class="clock-pill" id="clockMeta">
-            <span class="tz-tag" id="tzCode">HKT</span>
-            <span class="clock-digits" id="liveClock">--:--:--</span>
-          </div>
-          <span class="sync-label hide-md" id="lastSync">Syncing...</span>
+        <div class="clock-pill" id="clockMeta" aria-label="Hong Kong Time">
+          <span class="tz-tag" id="tzCode">HKT</span>
+          <span class="clock-digits" id="liveClock">--:--:--</span>
         </div>
+        <span class="sync-label hide-lg" id="lastSync">Syncing...</span>
         <div class="banner-actions">
           <button type="button" class="action-btn" id="refreshBtn" aria-label="Refresh status" title="Refresh now">
             <svg class="icon-sm refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-refresh"></use></svg>

@@ -332,12 +332,11 @@
 
     if (nearest) {
       const cd = formatCountdown(nearest.next_time, nowMs);
-      const tz = timezoneLabel(currentTimezone);
-      nextUpSummaryEl.textContent = `Next: ${nearest.name || nearest.id} ${cd.text} (${formatParts(nearest.next_time, 'short')} ${tz})`;
-      nextUpSummaryEl.className = cd.dueNow ? 'next-schedule due-now' : 'next-schedule';
+      nextUpSummaryEl.textContent = `Next: ${nearest.name || nearest.id} ${cd.text} · ${formatParts(nearest.next_time, 'short')}`;
+      nextUpSummaryEl.className = cd.dueNow ? 'next-schedule hide-md due-now' : 'next-schedule hide-md';
     } else {
       nextUpSummaryEl.textContent = 'Schedule pending';
-      nextUpSummaryEl.className = 'next-schedule';
+      nextUpSummaryEl.className = 'next-schedule hide-md';
     }
   }
 
@@ -814,7 +813,7 @@
     clockMetaEl.title = currentTimezone;
 
     if (lastFetchMs > 0) {
-      lastSyncEl.textContent = `Synced ${formatAgo(lastFetchMs, false)}`;
+      lastSyncEl.textContent = formatAgo(lastFetchMs, false);
     }
     if (lastInstances.length > 0) {
       updateGlobalBanner(lastInstances, nowMs);
