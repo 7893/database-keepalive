@@ -195,14 +195,10 @@ main {
   padding: clamp(7px, 1.15vh, 13px) clamp(12px, 1.5vw, 20px);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--text-muted);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   transition: border-color 0.2s ease;
 }
-.status-banner.is-ok { border-left-color: var(--ok); }
-.status-banner.is-warn { border-left-color: var(--warn); }
-.status-banner.is-err { border-left-color: var(--err); }
 
 .banner-left {
   display: flex;
@@ -464,7 +460,6 @@ main {
   overflow-wrap: anywhere;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 2px solid var(--border-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   padding: clamp(8px, 1.4vh, 18px) clamp(12px, 1.4vw, 18px);
@@ -473,16 +468,10 @@ main {
   gap: clamp(6px, 1.1vh, 14px);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.card.is-ok { border-top-color: var(--ok); }
-.card.is-warn { border-top-color: var(--warn); }
-.card.is-err { border-top-color: var(--err); }
 
 .card:hover {
   border-color: var(--border-strong);
 }
-.card.is-ok:hover { border-top-color: var(--ok-bright); }
-.card.is-warn:hover { border-top-color: var(--warn); }
-.card.is-err:hover { border-top-color: var(--err); }
 
 .card.card-updated {
   border-color: var(--ok);
