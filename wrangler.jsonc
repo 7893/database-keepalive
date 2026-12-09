@@ -9,7 +9,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "SUPABASE_SCHEMA": "keepalive_2026"
+    "SUPABASE_SCHEMA": "pulse"
   },
   "assets": {
     "directory": "./public",

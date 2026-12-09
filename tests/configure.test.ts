@@ -44,7 +44,7 @@ test('TOML validates field types and reports syntax locations without source sec
 });
 
 test('configure writes private JSON secrets, preserves TOML comments and rejects bad input before writes', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'keepalive-config-'));
+  const dir = await mkdtemp(join(tmpdir(), 'pulse-config-'));
   const run = () => {
     const result = spawnSync(process.execPath, [configure], { cwd: dir, encoding: 'utf8' });
     assert.ifError(result.error);

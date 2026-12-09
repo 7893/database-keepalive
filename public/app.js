@@ -8,7 +8,7 @@
   const WINDOW_DAYS = 7;
   const MAX_HISTORY = 10;
   const DUE_GRACE_MS = 2500;
-  const THEME_STORAGE_KEY = 'keepalive-theme';
+  const THEME_STORAGE_KEY = 'pulse-theme';
   const THEMES = ['auto', 'dark', 'light'];
 
   let currentTimezone = DEFAULT_TIMEZONE;

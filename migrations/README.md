@@ -17,17 +17,27 @@ request-ID index makes retries safe.
 ## Supabase application schema
 
 After the initial setup and retention script, apply
-`supabase/004_keepalive_2026_schema.sql`. It moves the log table, its sequence,
-the cleanup RPC and an optional historical summary into `keepalive_2026`,
-preserving existing records. Direct access by `anon` and `authenticated` is
-revoked; the dashboard continues to read through the Worker.
+`supabase/004_keepalive_2026_schema.sql` and `supabase/005_rename_to_pulse.sql`.
+Together they place `pulse_logs`, its sequence and `prune_pulse_logs` inside the
+dedicated `pulse` schema while preserving existing records. Direct access by
+`anon` and `authenticated` is revoked; the dashboard continues to read through
+the Worker.
 
-Add `keepalive_2026` to the project's Data API exposed schemas without removing
-schemas used by other applications. Deploy through the GitHub workflow with
-`SUPABASE_SCHEMA = "keepalive_2026"` in `wrangler.jsonc`; existing Worker secrets
-are reused. A per-database `schema` in `config.local.toml` overrides this variable.
+Add `pulse` to the project's Data API exposed schemas without removing schemas
+used by other applications. Deploy through the GitHub workflow with
+`SUPABASE_SCHEMA = "pulse"` in `wrangler.jsonc`; existing Worker secrets are
+reused. A per-database `schema` in `config.local.toml` overrides this variable.
 Coordinate the database migration and Worker activation in one maintenance window.
 Installations without either setting continue to select `public`.
+
+## Renaming legacy tables to `pulse_logs`
+
+Existing installations initialized with the original `001` scripts should apply
+the rename migrations once in a coordinated cutover with the updated Worker:
+
+- **Supabase:** `supabase/005_rename_to_pulse.sql` (`keepalive_2026.my_keepalive_logs` → `pulse.pulse_logs` and `pulse.prune_pulse_logs`)
+- **Oracle ADB:** `oracle/003_rename_to_pulse.sql` (`KEEPALIVE_LOG` → `PULSE_LOGS`)
+- **MySQL:** `mysql/003_rename_to_pulse.sql` (`keepalive.keepalive_logs` → `pulse.pulse_logs`)
 
 All four columns are required. The shared schema is an auto-generated numeric
 primary key, a microsecond-precision UTC timestamp without a timezone component,
@@ -74,11 +84,11 @@ does not require these changes. A per-node setting overrides the global setting:
   installations. This installs a service-role-only RPC and grants DELETE on the
   log table. The RPC runs with the caller's privileges and validates the same
   minimums (3 days or 12 rows). Applying the script does not delete any history.
-  Then apply migration `004` and select the `keepalive_2026` schema as described above.
+  Then apply migrations `004` and `005` and select the `pulse` schema as described above.
 - **Oracle:** the owning ORDS schema can already delete its records. If using a
   separate runtime account, grant DELETE on the log table in addition to SELECT
   and INSERT.
-- **MySQL:** grant DELETE on `keepalive.keepalive_logs` to the existing runtime
+- **MySQL:** grant DELETE on `pulse.pulse_logs` to the existing runtime
   account, keeping its host restriction and TLS requirement. No new table or
   routine is needed. MySQL 8+ is required for row-based retention.
 

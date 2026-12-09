@@ -113,9 +113,9 @@ region = "Singapore"
 url = "https://your-project.supabase.co"
 key = "replace-with-server-side-secret-key"
 # Optional Data API schema; overrides the Worker's SUPABASE_SCHEMA variable.
-# After applying migration 004, set this to keepalive_2026.
-# 可选 Data API schema；优先于 Worker 的 SUPABASE_SCHEMA。执行迁移 004 后使用 keepalive_2026。
-schema = "keepalive_2026"
+# After applying migration 005, set this to pulse.
+# 可选 Data API schema；优先于 Worker 的 SUPABASE_SCHEMA。执行迁移 005 后使用 pulse。
+schema = "pulse"
 # Optional per-node overrides, available for EVERY database type:
 # Omit to inherit global settings. Node retention replaces the entire global rule.
 #

@@ -44,7 +44,7 @@ export class Supabase implements Driver {
     return this.config.schema && SUPABASE_SCHEMA_PATTERN.test(this.config.schema) ? this.config.schema : 'public';
   }
   private async query(query: string, id?: string): Promise<Checkin[]> {
-    const response = await fetch(`${this.config.url}/rest/v1/my_keepalive_logs?${query}`, {
+    const response = await fetch(`${this.config.url}/rest/v1/pulse_logs?${query}`, {
       method: id ? 'POST' : 'GET',
       headers: {
         apikey: this.config.key,
@@ -67,7 +67,7 @@ export class Supabase implements Driver {
   async insert(id: string) { await this.query('on_conflict=request_id', id); }
   async prune(rule: RetentionRule) {
     const { mode, value } = assertRetentionRule(rule);
-    const response = await fetch(`${this.config.url}/rest/v1/rpc/prune_keepalive_logs`, {
+    const response = await fetch(`${this.config.url}/rest/v1/rpc/prune_pulse_logs`, {
       method: 'POST',
       headers: { apikey: this.config.key,
         'Content-Profile': this.schema(),
@@ -104,23 +104,23 @@ export class Oracle implements Driver {
     }
     return records(result.items.flatMap(item => item.resultSet?.items ?? []));
   }
-  private select = `SELECT id, TO_CHAR(ping_time, 'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS ping_time, status FROM keepalive_log`;
-  latest() { return this.sql(`${this.select} ORDER BY keepalive_log.ping_time DESC, id DESC FETCH FIRST 10 ROWS ONLY`); }
+  private select = `SELECT id, TO_CHAR(ping_time, 'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS ping_time, status FROM pulse_logs`;
+  latest() { return this.sql(`${this.select} ORDER BY pulse_logs.ping_time DESC, id DESC FETCH FIRST 10 ROWS ONLY`); }
   async find(id: string) {
     const safeId = assertRequestId(id);
     return (await this.sql(`${this.select} WHERE request_id = '${safeId}'`))[0];
   }
   async insert(id: string) {
     const safeId = assertRequestId(id);
-    await this.sql(`BEGIN BEGIN INSERT INTO keepalive_log (request_id, status) VALUES ('${safeId}', 'SUCCESS'); EXCEPTION WHEN DUP_VAL_ON_INDEX THEN NULL; END; COMMIT; END;`);
+    await this.sql(`BEGIN BEGIN INSERT INTO pulse_logs (request_id, status) VALUES ('${safeId}', 'SUCCESS'); EXCEPTION WHEN DUP_VAL_ON_INDEX THEN NULL; END; COMMIT; END;`);
   }
   async prune(rule: RetentionRule) {
     const { mode, value } = assertRetentionRule(rule);
     const condition = mode === 'maxAgeDays'
       ? `ping_time < SYS_EXTRACT_UTC(SYSTIMESTAMP) - NUMTODSINTERVAL(${value}, 'DAY')`
-      : `id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY ping_time DESC, id DESC) AS rn FROM keepalive_log) WHERE rn > ${value})`;
+      : `id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY ping_time DESC, id DESC) AS rn FROM pulse_logs) WHERE rn > ${value})`;
     // Keep active retry receipts even if a very small row limit is configured.
-    await this.sql(`BEGIN DELETE FROM keepalive_log WHERE ping_time < SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '15' MINUTE AND (${condition}); COMMIT; END;`);
+    await this.sql(`BEGIN DELETE FROM pulse_logs WHERE ping_time < SYS_EXTRACT_UTC(SYSTIMESTAMP) - INTERVAL '15' MINUTE AND (${condition}); COMMIT; END;`);
   }
   async close() {}
 }
@@ -132,12 +132,12 @@ export class MySQL implements Driver {
     const [rows] = await this.connection.query<RowDataPacket[]>({ sql, values, timeout: 12_000 });
     return records(rows as Row[]);
   }
-  private select = `SELECT CAST(id AS CHAR) AS id, DATE_FORMAT(ping_time, '%Y-%m-%dT%H:%i:%s.%fZ') AS ping_time, status FROM keepalive_logs`;
-  latest() { return this.query(`${this.select} ORDER BY keepalive_logs.ping_time DESC, keepalive_logs.id DESC LIMIT 10`); }
+  private select = `SELECT CAST(id AS CHAR) AS id, DATE_FORMAT(ping_time, '%Y-%m-%dT%H:%i:%s.%fZ') AS ping_time, status FROM pulse_logs`;
+  latest() { return this.query(`${this.select} ORDER BY pulse_logs.ping_time DESC, pulse_logs.id DESC LIMIT 10`); }
   async find(id: string) { return (await this.query(`${this.select} WHERE request_id = ? LIMIT 1`, [id]))[0]; }
   async insert(id: string) {
     try {
-      await this.connection.query({ sql: "INSERT INTO keepalive_logs (request_id, ping_time, status) VALUES (?, UTC_TIMESTAMP(6), 'SUCCESS')", values: [id], timeout: 12_000 });
+      await this.connection.query({ sql: "INSERT INTO pulse_logs (request_id, ping_time, status) VALUES (?, UTC_TIMESTAMP(6), 'SUCCESS')", values: [id], timeout: 12_000 });
     } catch (error) {
       if (!(error && typeof error === 'object' && 'errno' in error && error.errno === 1062)) throw error;
     }
@@ -146,8 +146,8 @@ export class MySQL implements Driver {
     const { mode, value } = assertRetentionRule(rule);
     const condition = mode === 'maxAgeDays'
       ? 'ping_time < UTC_TIMESTAMP(6) - INTERVAL ? DAY'
-      : 'id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY ping_time DESC, id DESC) AS rn FROM keepalive_logs) AS ranked WHERE rn > ?)';
-    await this.connection.query({ sql: `DELETE FROM keepalive_logs WHERE ping_time < UTC_TIMESTAMP(6) - INTERVAL 15 MINUTE AND (${condition})`, values: [value], timeout: 12_000 });
+      : 'id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY ping_time DESC, id DESC) AS rn FROM pulse_logs) AS ranked WHERE rn > ?)';
+    await this.connection.query({ sql: `DELETE FROM pulse_logs WHERE ping_time < UTC_TIMESTAMP(6) - INTERVAL 15 MINUTE AND (${condition})`, values: [value], timeout: 12_000 });
   }
   async close() { try { await this.connection.end(); } catch { this.connection.destroy(); } }
 }

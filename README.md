@@ -1,6 +1,6 @@
 <a id="english"></a>
 
-# Database Keepalive
+# Pulse
 
 [English](#english) · [简体中文](#简体中文)
 
@@ -10,7 +10,7 @@ services—Autonomous Database (ADB) and MySQL HeatWave—plus Supabase Database
 (PostgreSQL).
 
 [Live dashboard](https://pulse.53.workers.dev) ·
-[CI and deployment](https://github.com/7893/database-keepalive/actions/workflows/ci.yml) ·
+[CI and deployment](https://github.com/7893/pulse/actions/workflows/ci.yml) ·
 [Database setup](migrations/README.md)
 
 One Worker serves the dashboard. A SQLite-backed Durable Object coordinates all
@@ -47,8 +47,8 @@ Fork the repository if you want GitHub Actions to deploy your own installation,
 then clone your fork. To try it locally:
 
 ```sh
-git clone https://github.com/7893/database-keepalive.git
-cd database-keepalive
+git clone https://github.com/7893/pulse.git
+cd pulse
 npm ci
 cp config.example.toml config.local.toml
 ```
@@ -111,8 +111,8 @@ Configuration fields, defaults and examples are documented in
 `npm run configure` locally or `npm run secrets:update` for the deployed Worker.
 GitHub deployments reuse the existing Worker secrets.
 
-Supabase installations use the `keepalive_2026` application schema after applying
-migration `004`. The non-secret `SUPABASE_SCHEMA` variable in `wrangler.jsonc`
+Supabase installations use the `pulse` application schema after applying
+migrations `004` and `005`. The non-secret `SUPABASE_SCHEMA` variable in `wrangler.jsonc`
 selects this schema, so GitHub deployments reuse existing database credentials.
 A per-database `schema` field overrides this variable. Installations without either
 setting use `public`; see
@@ -216,12 +216,12 @@ scheduler. Its alarms can write when an event is due.
 
 [English](#english) · [简体中文](#简体中文)
 
-Database Keepalive 是基于 Cloudflare Workers 和 TypeScript 的数据库自动打卡工具，
+Pulse 是基于 Cloudflare Workers 和 TypeScript 的数据库自动打卡工具，
 配有只读看板，支持甲骨文云（Oracle Cloud Infrastructure，OCI）的两种数据库服务：
 Autonomous Database（ADB，自主数据库）和 MySQL HeatWave，以及 Supabase Database（PostgreSQL）。
 
 [在线看板](https://pulse.53.workers.dev) ·
-[CI 与部署](https://github.com/7893/database-keepalive/actions/workflows/ci.yml) ·
+[CI 与部署](https://github.com/7893/pulse/actions/workflows/ci.yml) ·
 [数据库初始化](migrations/README.md)
 
 Worker 提供看板服务；使用 SQLite 存储的 Durable Object 通过告警统一调度所有数据库的打卡任务，
@@ -254,8 +254,8 @@ Worker 提供看板服务；使用 SQLite 存储的 Durable Object 通过告警�
 本地试运行步骤如下：
 
 ```sh
-git clone https://github.com/7893/database-keepalive.git
-cd database-keepalive
+git clone https://github.com/7893/pulse.git
+cd pulse
 npm ci
 cp config.example.toml config.local.toml
 ```
